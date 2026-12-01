@@ -105,7 +105,7 @@ jobs:
 
       - name: Upload instrumented test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: instrumented-test-reports
           path: |
@@ -154,7 +154,7 @@ jobs:
 
       - name: Upload instrumented test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: instrumented-minified-test-reports
           path: |
@@ -205,7 +205,7 @@ jobs:
 
       - name: Upload logcat and reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: instrumented-minified-logcat
           path: |
@@ -248,7 +248,7 @@ jobs:
       # The JSON/report is uploaded for inspection of the run, not as a measurement.
       - name: Upload benchmark smoke output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: benchmark-smoke-output
           path: |
