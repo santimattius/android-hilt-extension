@@ -3,7 +3,7 @@
 How to add Hilt Trace and the coroutine helpers to an Android project, which versions are supported, and how to consume the artifacts from Maven Central. Related: [Tracing](TRACING.md), [Coroutines](COROUTINES.md), [Limitations](LIMITATIONS.md).
 
 > [!NOTE]
-> `1.0.0`, the first stable release, is prepared but not yet published. Once released, stable artifacts are served from Maven Central.
+> `1.0.0` is the first stable release, available from Maven Central.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ The artifacts are compiled with Kotlin language and API level 2.2 and their POMs
 
 ## Application module
 
-The plugin applies to the application module only. It adds `hilt-trace-compiler` to the `ksp` configuration and `hilt-trace-runtime` to `implementation` itself, at the plugin's own version. Stable releases publish the plugin marker to Maven Central (`1.0.0` once it is released), so add Maven Central to plugin resolution as well as dependency resolution in `settings.gradle.kts`:
+The plugin applies to the application module only. It adds `hilt-trace-compiler` to the `ksp` configuration and `hilt-trace-runtime` to `implementation` itself, at the plugin's own version. The plugin marker is published to Maven Central, so add Maven Central to plugin resolution as well as dependency resolution in `settings.gradle.kts`:
 
 ```kotlin
 pluginManagement {
@@ -147,4 +147,4 @@ The module brings `kotlinx-coroutines-core` and `hilt-android` as `api` dependen
 | Coroutine helpers | Add `io.github.santimattius.android:hilt-coroutines-runtime:1.0.0` to `implementation`. |
 | This repository | `settings.gradle.kts` includes the plugin build, and `app/build.gradle.kts` intentionally substitutes the runtime and compiler coordinates with local projects so repository builds validate the current source. |
 
-The current version, `libraryVersion` in `gradle.properties`, is `1.0.0`. It is not yet published, so the `1.0.0` consumer snippets above resolve only after the stable release reaches Maven Central.
+The current version, `libraryVersion` in `gradle.properties`, is `1.0.0`, the version the consumer snippets above use.
