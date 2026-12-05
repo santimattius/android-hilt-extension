@@ -3,7 +3,7 @@
 How to add Hilt Trace and the coroutine helpers to an Android project, which versions are supported, and how to consume the artifacts from Maven Central. Related: [Tracing](TRACING.md), [Coroutines](COROUTINES.md), [Limitations](LIMITATIONS.md).
 
 > [!NOTE]
-> `1.0.0-alpha01` is a pre-release available from Maven Central. Its APIs and instrumentation behavior may change before a stable release.
+> `1.0.0`, the first stable release, is prepared but not yet published. Once released, stable artifacts are served from Maven Central.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ The artifacts are compiled with Kotlin language and API level 2.2 and their POMs
 
 ## Application module
 
-The plugin applies to the application module only. It adds `hilt-trace-compiler` to the `ksp` configuration and `hilt-trace-runtime` to `implementation` itself, at the plugin's own version. The plugin marker is published to Maven Central, so add Maven Central to plugin resolution as well as dependency resolution in `settings.gradle.kts`:
+The plugin applies to the application module only. It adds `hilt-trace-compiler` to the `ksp` configuration and `hilt-trace-runtime` to `implementation` itself, at the plugin's own version. Stable releases publish the plugin marker to Maven Central (`1.0.0` once it is released), so add Maven Central to plugin resolution as well as dependency resolution in `settings.gradle.kts`:
 
 ```kotlin
 pluginManagement {
@@ -71,7 +71,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    id("io.github.santimattius.android.hilt.trace") version "1.0.0-alpha01"
+    id("io.github.santimattius.android.hilt.trace") version "1.0.0"
 }
 
 ksp {
@@ -120,7 +120,7 @@ ksp {
 dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    ksp("io.github.santimattius.android:hilt-trace-compiler:1.0.0-alpha01")
+    ksp("io.github.santimattius.android:hilt-trace-compiler:1.0.0")
 }
 ```
 
@@ -132,7 +132,7 @@ Evidence: `LibraryInstrumentationTest` builds a throwaway app with a library sub
 
 ```kotlin
 dependencies {
-    implementation("io.github.santimattius.android:hilt-coroutines-runtime:1.0.0-alpha01")
+    implementation("io.github.santimattius.android:hilt-coroutines-runtime:1.0.0")
 }
 ```
 
@@ -142,9 +142,9 @@ The module brings `kotlinx-coroutines-core` and `hilt-android` as `api` dependen
 
 | Situation | How |
 |-----------|-----|
-| Application plugin | Apply `io.github.santimattius.android.hilt.trace` at version `1.0.0-alpha01`. The plugin adds the matching compiler and runtime coordinates automatically. |
-| Library module with Hilt code | Add `io.github.santimattius.android:hilt-trace-compiler:1.0.0-alpha01` to `ksp`. |
-| Coroutine helpers | Add `io.github.santimattius.android:hilt-coroutines-runtime:1.0.0-alpha01` to `implementation`. |
+| Application plugin | Apply `io.github.santimattius.android.hilt.trace` at version `1.0.0`. The plugin adds the matching compiler and runtime coordinates automatically. |
+| Library module with Hilt code | Add `io.github.santimattius.android:hilt-trace-compiler:1.0.0` to `ksp`. |
+| Coroutine helpers | Add `io.github.santimattius.android:hilt-coroutines-runtime:1.0.0` to `implementation`. |
 | This repository | `settings.gradle.kts` includes the plugin build, and `app/build.gradle.kts` intentionally substitutes the runtime and compiler coordinates with local projects so repository builds validate the current source. |
 
-The current version, `libraryVersion` in `gradle.properties`, is `1.0.0-alpha03`. The consumer snippets above keep `1.0.0-alpha01` until `1.0.0-alpha03` is published to Maven Central.
+The current version, `libraryVersion` in `gradle.properties`, is `1.0.0`. It is not yet published, so the `1.0.0` consumer snippets above resolve only after the stable release reaches Maven Central.

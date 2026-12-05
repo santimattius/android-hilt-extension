@@ -4,6 +4,22 @@ User-facing changes are listed here. `Unreleased` describes changes since the la
 
 ## Unreleased
 
+Prepared for `1.0.0`, the first stable release; not yet published. It promotes the tracing
+plugin, KSP catalogue processor, runtime facade and coroutine helpers developed through the alpha series without changing their public APIs.
+
+### Changed
+
+- Stable GitHub releases publish all four artifacts and the Gradle plugin marker to Maven Central;
+  prerelease tags remain on JitPack.
+- Published modules keep complete source archives while using minimal Javadoc archives, reducing
+  the two Android publication payloads by 894,694 bytes in total.
+
+### Verified
+
+- Local Maven publication at `1.0.0` for the runtime, coroutine, compiler and Gradle plugin
+  publications, including the plugin marker.
+- Hosted alpha publication consumption through the sample application and library module.
+
 ## 1.0.0-alpha03 — 2026-11-23
 
 Third prerelease. The APIs and instrumentation behavior may still change before a stable release.

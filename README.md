@@ -9,8 +9,8 @@ Runtime tracing for Hilt on Android, plus coroutine helpers for Hilt apps.
 - **Hilt Trace** adds Perfetto trace sections around Hilt object creation and injection in debug builds. A trace then shows which bindings a startup creates, in what order, and how long each takes. It is built on `androidx.tracing`.
 - **Coroutine helpers** provide dispatcher and scope qualifiers, suspending adapters for `Provider` and `Lazy`, and a trace section that follows a coroutine.
 
-> [!WARNING]
-> **Pre-release (`1.0.0-alpha02`).** The four artifacts are available from Maven Central, but the APIs and instrumentation behavior may still change before a stable release. See [Setup](docs/SETUP.md#consuming-the-artifacts).
+> [!NOTE]
+> **`1.0.0` is prepared but not yet published.** Once released, stable artifacts are served from Maven Central; the `1.0.0` coordinates below resolve only after that publication. See [Setup](docs/SETUP.md#consuming-the-artifacts).
 
 ## Quick start
 
@@ -42,7 +42,7 @@ For an application module that already uses Hilt with KSP. The `libs.*` aliases 
        alias(libs.plugins.android.application)
        alias(libs.plugins.ksp)
        alias(libs.plugins.hilt)
-       id("io.github.santimattius.android.hilt.trace") version "1.0.0-alpha02"
+       id("io.github.santimattius.android.hilt.trace") version "1.0.0"
    }
 
    ksp {
@@ -58,7 +58,7 @@ For an application module that already uses Hilt with KSP. The `libs.*` aliases 
        ksp(libs.hilt.compiler)
        implementation(libs.androidx.tracing)
        debugImplementation(libs.androidx.tracing.wire)      // writes trace files; optional
-       implementation("io.github.santimattius.android:hilt-coroutines-runtime:1.0.0-alpha02")  // optional
+       implementation("io.github.santimattius.android:hilt-coroutines-runtime:1.0.0")  // optional
    }
    ```
 
