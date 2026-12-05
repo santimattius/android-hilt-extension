@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish alpha tags for the same four artifacts as Maven Central.
+# Publish stable (vX.Y.Z) and alpha tags for the same four artifacts as Maven Central.
 set -euo pipefail
 
 if [[ -z "${VERSION:-}" ]]; then
@@ -7,8 +7,8 @@ if [[ -z "${VERSION:-}" ]]; then
   exit 2
 fi
 
-if [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+-alpha([0-9]+|\.[0-9]+)?$ ]]; then
-  printf '%s\n' 'JitPack only publishes alpha version tags (for example v1.2.3-alpha01).' >&2
+if [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-alpha([0-9]+|\.[0-9]+)?)?$ ]]; then
+  printf '%s\n' 'JitPack only publishes stable or alpha version tags (for example v1.2.3 or v1.2.3-alpha01).' >&2
   exit 2
 fi
 

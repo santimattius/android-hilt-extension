@@ -6,14 +6,15 @@ User-facing changes are listed here. `Unreleased` describes changes since the la
 
 ## 1.0.0 — 2026-12-05
 
-First stable release, published to Maven Central. It promotes the tracing plugin, KSP catalogue
+First stable release, available from JitPack while Maven Central publication waits for the Central
+file-count quota reset (2027-01-01). It promotes the tracing plugin, KSP catalogue
 processor, runtime facade and coroutine helpers developed through the alpha series without
 changing their public APIs.
 
 ### Changed
 
-- Stable GitHub releases publish all four artifacts and the Gradle plugin marker to Maven Central;
-  alpha tags remain on JitPack.
+- JitPack publishes stable and alpha tags; stable GitHub releases also publish all four artifacts
+  and the Gradle plugin marker to Maven Central.
 - Published modules keep complete source archives while using minimal Javadoc archives, reducing
   the two Android publication payloads by 894,694 bytes in total.
 

@@ -10,7 +10,7 @@ Runtime tracing for Hilt on Android, plus coroutine helpers for Hilt apps.
 - **Coroutine helpers** provide dispatcher and scope qualifiers, suspending adapters for `Provider` and `Lazy`, and a trace section that follows a coroutine.
 
 > [!NOTE]
-> **Stable (`1.0.0`).** The four artifacts and the Gradle plugin marker are available from Maven Central. See [Setup](docs/SETUP.md#consuming-the-artifacts).
+> **Stable (`1.0.0`).** Temporarily available from JitPack only. Maven Central publication is blocked until the Central file-count quota resets (2027-01-01); the same version is then published there. See [Setup](docs/SETUP.md#consuming-the-artifacts).
 
 ## Quick start
 

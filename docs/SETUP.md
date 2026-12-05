@@ -3,7 +3,7 @@
 How to add Hilt Trace and the coroutine helpers to an Android project, which versions are supported, and how to consume the artifacts from Maven Central. Related: [Tracing](TRACING.md), [Coroutines](COROUTINES.md), [Limitations](LIMITATIONS.md).
 
 > [!NOTE]
-> `1.0.0` is the first stable release, available from Maven Central.
+> `1.0.0` is the first stable release. It is temporarily available from JitPack only; Maven Central publication is blocked until the Central file-count quota resets (2027-01-01), after which the same version is published there. See [Consuming the artifacts](#consuming-the-artifacts).
 
 ## Requirements
 
@@ -146,5 +146,39 @@ The module brings `kotlinx-coroutines-core` and `hilt-android` as `api` dependen
 | Library module with Hilt code | Add `io.github.santimattius.android:hilt-trace-compiler:1.0.0` to `ksp`. |
 | Coroutine helpers | Add `io.github.santimattius.android:hilt-coroutines-runtime:1.0.0` to `implementation`. |
 | This repository | `settings.gradle.kts` includes the plugin build, and `app/build.gradle.kts` substitutes the runtime and compiler coordinates with local projects by default so repository builds validate the current source; `-PsampleJitPackVersion` uses the hosted JitPack artifacts instead ([Verify](VERIFY.md)). |
+
+### JitPack (available now for 1.0.0)
+
+Until `1.0.0` reaches Maven Central, resolve it from JitPack. The Maven Central snippets above and the coordinates in the table apply once `1.0.0` is published there. Add JitPack, limited to its group, to both repository sets in `settings.gradle.kts`, and resolve the plugin implementation explicitly:
+
+```kotlin
+pluginManagement {
+    resolutionStrategy.eachPlugin {
+        if (requested.id.id == "io.github.santimattius.android.hilt.trace") {
+            useModule("com.github.santimattius.android-hilt-extension:hilt-trace-gradle-plugin:v1.0.0")
+        }
+    }
+    repositories {
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.santimattius.android-hilt-extension") }
+        }
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.santimattius.android-hilt-extension") }
+        }
+        google()
+        mavenCentral()
+    }
+}
+```
+
+Keep `id("io.github.santimattius.android.hilt.trace") version "1.0.0"` in the application module. For direct dependencies use `com.github.santimattius.android-hilt-extension:<artifact>:v1.0.0`, with `<artifact>` one of `hilt-trace-gradle-plugin`, `hilt-trace-compiler`, `hilt-trace-runtime` or `hilt-coroutines-runtime`; for example `ksp("com.github.santimattius.android-hilt-extension:hilt-trace-compiler:v1.0.0")` in a library module. Do not mix Central and JitPack copies of the same artifacts in one consumer. See [Publishing](PUBLISHING.md#jitpack-the-same-four-artifacts).
 
 The current version, `libraryVersion` in `gradle.properties`, is `1.0.0`, the version the consumer snippets above use.

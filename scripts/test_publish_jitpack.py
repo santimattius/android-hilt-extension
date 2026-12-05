@@ -57,15 +57,34 @@ class PublishJitPackTest(unittest.TestCase):
             ["-p", "hilt-trace-gradle-plugin", "publishToMavenLocal", *common],
         ])
 
-    def test_only_alpha_tags_publish(self):
-        for version in ("v1.2.3", "1.2.3", "v1.2.3-beta01", "v1.2.3-rc01",
+    def test_stable_tags_publish(self):
+        for version in ("v1.2.3", "1.2.3"):
+            with self.subTest(version=version):
+                self.env["VERSION"] = version
+                self.log.unlink(missing_ok=True)
+                result = self.run_publish("-Dmaven.repo.local=/isolated/repository")
+                self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+                common = [
+                    "-PlibraryGroupId=com.github.santimattius.android-hilt-extension",
+                    f"-PlibraryVersion={version}", "-Philtext.skipSigning=true",
+                    "-Dmaven.repo.local=/isolated/repository",
+                ]
+                self.assertEqual(self.calls(), [
+                    [":hilt-trace-runtime:publishToMavenLocal",
+                     ":hilt-coroutines-runtime:publishToMavenLocal",
+                     ":hilt-trace-compiler:publishToMavenLocal", *common],
+                    ["-p", "hilt-trace-gradle-plugin", "publishToMavenLocal", *common],
+                ])
+
+    def test_only_stable_and_alpha_tags_publish(self):
+        for version in ("v1.2.3-beta01", "v1.2.3-rc01",
                         "main-SNAPSHOT", "abc1234", "not-an-alpha-tag"):
             with self.subTest(version=version):
                 self.env["VERSION"] = version
                 result = self.run_publish()
                 self.assertEqual(
                     (result.returncode, result.stdout, result.stderr),
-                    (2, "", "JitPack only publishes alpha version tags (for example v1.2.3-alpha01).\n"),
+                    (2, "", "JitPack only publishes stable or alpha version tags (for example v1.2.3 or v1.2.3-alpha01).\n"),
                 )
                 self.assertEqual(self.calls(), [])
 
