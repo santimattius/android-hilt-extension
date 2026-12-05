@@ -99,6 +99,11 @@ In **Settings → Secrets and variables → Actions**, add:
 
 The workflow runs on JDK 25 (the Gradle daemon JVM pinned in `gradle/gradle-daemon-jvm.properties`) while the library bytecode targets JVM 17. It passes the tag version as `ORG_GRADLE_PROJECT_libraryVersion`, which reaches the root build and the included builds, so the defaults in the `gradle.properties` files are only fallbacks; the tag is the source of truth for the published version.
 
+Published modules keep complete source archives but use the publishing plugin's empty Javadoc
+archive mode. Maven Central still receives the required `-javadoc.jar`; omitting generated HTML
+assets avoids roughly 895 KB across the two Android artifacts. Consumers should use the source
+archives for API navigation.
+
 ## JitPack: the same four artifacts
 
 JitPack distributes **alpha version tags only**; stable releases use Maven Central.

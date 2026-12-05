@@ -7,6 +7,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.util.zip.ZipFile
 
 /**
  * TestKit checks that every convention plugin resolves by id and applies the shared configuration
@@ -178,6 +179,41 @@ class ConventionPluginsTest {
     }
 
     @Test
+    fun `publishing convention keeps Android javadoc artifact minimal`() {
+        projectDir.newFolder("src", "main", "kotlin", "sample", "android")
+        projectDir.newFile("src/main/kotlin/sample/android/PublicApi.kt").writeText(
+            "package sample.android\n\nclass PublicApi\n",
+        )
+        val localRepository = projectDir.newFolder("m2")
+        runReport(
+            task = "publishToMavenLocal",
+            arguments = listOf("-Dmaven.repo.local=${localRepository.absolutePath}"),
+            properties = """
+                androidMinSdkVersion=24
+                androidLibraryCompileSdkVersion=36
+                libraryGroupId=com.example
+                libraryVersion=1.0.0
+                hiltext.skipSigning=true
+            """.trimIndent(),
+            buildScript = """
+                plugins {
+                    id("hiltext.android-library")
+                    id("hiltext.publishing")
+                }
+                android { namespace = "sample.android" }
+            """.trimIndent(),
+        )
+        val javadoc = File(localRepository, "com/example/sample-lib/1.0.0/sample-lib-1.0.0-javadoc.jar")
+        assertTrue("Expected Android javadoc artifact at ${'$'}javadoc", javadoc.isFile)
+        assertTrue("Expected a minimal javadoc artifact, got ${'$'}{javadoc.length()} bytes", javadoc.length() < 1_024)
+        val sources = File(localRepository, "com/example/sample-lib/1.0.0/sample-lib-1.0.0-sources.jar")
+        assertTrue("Expected Android sources artifact at ${'$'}sources", sources.isFile)
+        ZipFile(sources).use { archive ->
+            assertTrue("Expected PublicApi.kt in sources artifact", archive.getEntry("sample/android/PublicApi.kt") != null)
+        }
+    }
+
+    @Test
     fun `publishing convention signs publications by default`() {
         val output = runReport(
             properties = "libraryGroupId=com.example\nlibraryVersion=1.0.0",
@@ -205,7 +241,12 @@ class ConventionPluginsTest {
         }
     """.trimIndent()
 
-    private fun runReport(properties: String, buildScript: String, task: String = "report"): String {
+    private fun runReport(
+        properties: String,
+        buildScript: String,
+        task: String = "report",
+        arguments: List<String> = emptyList(),
+    ): String {
         projectDir.newFile("settings.gradle.kts").writeText(
             """
             pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -219,7 +260,7 @@ class ConventionPluginsTest {
         return GradleRunner.create()
             .withProjectDir(projectDir.root)
             .withPluginClasspath()
-            .withArguments(task, "--stacktrace")
+            .withArguments(listOf(task, "--stacktrace") + arguments)
             .build()
             .output
     }
