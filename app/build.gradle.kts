@@ -104,8 +104,9 @@ androidComponents {
     }
 }
 
-// The plugin adds the compiler and runtime at its own group and version. This repository intentionally
-// substitutes those coordinates with local projects so the sample validates the current source.
+// The plugin adds the compiler and runtime at its own group and version. By default this repository
+// substitutes those coordinates with local projects so the sample validates the current source; with
+// -PsampleJitPackVersion it keeps the hosted JitPack artifacts instead (see docs/VERIFY.md).
 if (sampleJitPackVersion == null) {
     configurations.configureEach {
         resolutionStrategy.dependencySubstitution {

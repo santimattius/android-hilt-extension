@@ -145,6 +145,6 @@ The module brings `kotlinx-coroutines-core` and `hilt-android` as `api` dependen
 | Application plugin | Apply `io.github.santimattius.android.hilt.trace` at version `1.0.0`. The plugin adds the matching compiler and runtime coordinates automatically. |
 | Library module with Hilt code | Add `io.github.santimattius.android:hilt-trace-compiler:1.0.0` to `ksp`. |
 | Coroutine helpers | Add `io.github.santimattius.android:hilt-coroutines-runtime:1.0.0` to `implementation`. |
-| This repository | `settings.gradle.kts` includes the plugin build, and `app/build.gradle.kts` intentionally substitutes the runtime and compiler coordinates with local projects so repository builds validate the current source. |
+| This repository | `settings.gradle.kts` includes the plugin build, and `app/build.gradle.kts` substitutes the runtime and compiler coordinates with local projects by default so repository builds validate the current source; `-PsampleJitPackVersion` uses the hosted JitPack artifacts instead ([Verify](VERIFY.md)). |
 
 The current version, `libraryVersion` in `gradle.properties`, is `1.0.0`, the version the consumer snippets above use.
