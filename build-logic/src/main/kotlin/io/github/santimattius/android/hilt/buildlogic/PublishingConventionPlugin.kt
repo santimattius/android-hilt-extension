@@ -1,6 +1,8 @@
 package io.github.santimattius.android.hilt.buildlogic
 
+import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import com.vanniktech.maven.publish.SourcesJar
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -14,6 +16,10 @@ class PublishingConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.pluginManager.apply("com.vanniktech.maven.publish")
         target.extensions.configure<MavenPublishBaseExtension> {
+            configureBasedOnAppliedPlugins(
+                javadocJar = JavadocJar.Empty(),
+                sourcesJar = SourcesJar.Sources(),
+            )
             publishToMavenCentral(automaticRelease = true)
             // Signing is on unless a build opts out explicitly. The only opt-out is the compat CI
             // job, which publishes to a throwaway local repository; releases never set it.

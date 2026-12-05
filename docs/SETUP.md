@@ -3,7 +3,7 @@
 How to add Hilt Trace and the coroutine helpers to an Android project, which versions are supported, and how to consume the artifacts from Maven Central. Related: [Tracing](TRACING.md), [Coroutines](COROUTINES.md), [Limitations](LIMITATIONS.md).
 
 > [!NOTE]
-> `1.0.0-alpha01` is a pre-release available from Maven Central. Its APIs and instrumentation behavior may change before a stable release.
+> `1.0.0` is the first stable release, available from Maven Central.
 
 ## Requirements
 
@@ -71,7 +71,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    id("io.github.santimattius.android.hilt.trace") version "1.0.0-alpha01"
+    id("io.github.santimattius.android.hilt.trace") version "1.0.0"
 }
 
 ksp {
@@ -120,7 +120,7 @@ ksp {
 dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    ksp("io.github.santimattius.android:hilt-trace-compiler:1.0.0-alpha01")
+    ksp("io.github.santimattius.android:hilt-trace-compiler:1.0.0")
 }
 ```
 
@@ -132,7 +132,7 @@ Evidence: `LibraryInstrumentationTest` builds a throwaway app with a library sub
 
 ```kotlin
 dependencies {
-    implementation("io.github.santimattius.android:hilt-coroutines-runtime:1.0.0-alpha01")
+    implementation("io.github.santimattius.android:hilt-coroutines-runtime:1.0.0")
 }
 ```
 
@@ -142,9 +142,9 @@ The module brings `kotlinx-coroutines-core` and `hilt-android` as `api` dependen
 
 | Situation | How |
 |-----------|-----|
-| Application plugin | Apply `io.github.santimattius.android.hilt.trace` at version `1.0.0-alpha01`. The plugin adds the matching compiler and runtime coordinates automatically. |
-| Library module with Hilt code | Add `io.github.santimattius.android:hilt-trace-compiler:1.0.0-alpha01` to `ksp`. |
-| Coroutine helpers | Add `io.github.santimattius.android:hilt-coroutines-runtime:1.0.0-alpha01` to `implementation`. |
-| This repository | `settings.gradle.kts` includes the plugin build, and `app/build.gradle.kts` intentionally substitutes the runtime and compiler coordinates with local projects so repository builds validate the current source. |
+| Application plugin | Apply `io.github.santimattius.android.hilt.trace` at version `1.0.0`. The plugin adds the matching compiler and runtime coordinates automatically. |
+| Library module with Hilt code | Add `io.github.santimattius.android:hilt-trace-compiler:1.0.0` to `ksp`. |
+| Coroutine helpers | Add `io.github.santimattius.android:hilt-coroutines-runtime:1.0.0` to `implementation`. |
+| This repository | `settings.gradle.kts` includes the plugin build, and `app/build.gradle.kts` substitutes the runtime and compiler coordinates with local projects by default so repository builds validate the current source; `-PsampleJitPackVersion` uses the hosted JitPack artifacts instead ([Verify](VERIFY.md)). |
 
-The current version, `libraryVersion` in `gradle.properties`, is `1.0.0-alpha03`. The consumer snippets above keep `1.0.0-alpha01` until `1.0.0-alpha03` is published to Maven Central.
+The current version, `libraryVersion` in `gradle.properties`, is `1.0.0`, the version the consumer snippets above use.
