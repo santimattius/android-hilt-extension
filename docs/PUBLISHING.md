@@ -1,6 +1,6 @@
 # Publishing to Maven Central and JitPack
 
-Maintainer guide for distributing the same four artifacts: **alpha versions go to JitPack; stable releases go to Maven Central**. Publishing uses the [gradle-maven-publish-plugin](https://github.com/vanniktech/gradle-maven-publish-plugin); the shared configuration is the `hiltext.publishing` convention plugin in the `build-logic` included build.
+Maintainer guide for distributing the same four artifacts: **JitPack publishes stable and alpha tags; stable releases also go to Maven Central**. Publishing uses the [gradle-maven-publish-plugin](https://github.com/vanniktech/gradle-maven-publish-plugin); the shared configuration is the `hiltext.publishing` convention plugin in the `build-logic` included build.
 
 > [!NOTE]
 > `1.0.0-alpha01` is available from Maven Central. That existing publication remains available; new alpha versions use JitPack. The steps below describe how maintainers publish stable releases (see [Setup](SETUP.md#consuming-the-artifacts)).
@@ -106,16 +106,16 @@ archives for API navigation.
 
 ## JitPack: the same four artifacts
 
-JitPack distributes **alpha version tags only**; stable releases use Maven Central.
+JitPack distributes **stable and alpha version tags**; stable releases are also published to Maven Central.
 [`jitpack.yml`](../jitpack.yml) selects JDK 25 and invokes
 [`scripts/publish-jitpack.sh`](../scripts/publish-jitpack.sh). The script publishes
 exactly the three root libraries and the included-build Gradle plugin to Maven
 local, including its plugin marker. It does not publish the sample, benchmarks,
 or convention plugins, and does not upload anything to Maven Central.
 
-JitPack supplies `VERSION`. The script accepts alpha tags such as
+JitPack supplies `VERSION`. The script accepts stable tags such as `v1.2.3` or `1.2.3` and alpha tags such as
 `v1.2.3-alpha01`, `1.2.3-alpha.1` or `v1.2.3-alpha`, preserving them verbatim.
-Stable versions, beta/RC tags, branches and commit hashes are rejected before
+Beta/RC tags, branches, commit hashes and any other form are rejected before
 Gradle runs. It uses the multi-module group
 `com.github.santimattius.android-hilt-extension`. These coordinates are also
 embedded into the plugin JAR so its injected runtime and compiler dependencies
@@ -124,7 +124,7 @@ are needed for this path.
 
 ### Consume libraries and the Gradle plugin
 
-Replace `<alpha-tag>` with an alpha tag containing the JitPack configuration.
+Replace `<alpha-tag>` with a stable or alpha tag containing the JitPack configuration.
 In the consuming project's `settings.gradle.kts`, add JitPack to both repository
 sets. Resolve the plugin implementation explicitly to avoid depending on how
 JitPack exposes the Gradle plugin marker:
