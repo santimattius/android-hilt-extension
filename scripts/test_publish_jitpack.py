@@ -42,20 +42,23 @@ class PublishJitPackTest(unittest.TestCase):
     def calls(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
 
-    def test_publishes_same_four_artifacts_and_plugin_marker(self):
-        result = self.run_publish("-Dmaven.repo.local=/isolated/repository")
-        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+    def expected_calls(self, version, *extra):
         common = [
             "-PlibraryGroupId=com.github.santimattius.android-hilt-extension",
-            "-PlibraryVersion=v1.2.3-alpha01", "-Philtext.skipSigning=true",
-            "-Dmaven.repo.local=/isolated/repository",
+            f"-PlibraryVersion={version}", "-Philtext.skipSigning=true", *extra,
         ]
-        self.assertEqual(self.calls(), [
+        return [
             [":hilt-trace-runtime:publishToMavenLocal",
              ":hilt-coroutines-runtime:publishToMavenLocal",
              ":hilt-trace-compiler:publishToMavenLocal", *common],
             ["-p", "hilt-trace-gradle-plugin", "publishToMavenLocal", *common],
-        ])
+        ]
+
+    def test_publishes_same_four_artifacts_and_plugin_marker(self):
+        result = self.run_publish("-Dmaven.repo.local=/isolated/repository")
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+        self.assertEqual(self.calls(), self.expected_calls(
+            "v1.2.3-alpha01", "-Dmaven.repo.local=/isolated/repository"))
 
     def test_stable_tags_publish(self):
         for version in ("v1.2.3", "1.2.3"):
@@ -64,21 +67,15 @@ class PublishJitPackTest(unittest.TestCase):
                 self.log.unlink(missing_ok=True)
                 result = self.run_publish("-Dmaven.repo.local=/isolated/repository")
                 self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
-                common = [
-                    "-PlibraryGroupId=com.github.santimattius.android-hilt-extension",
-                    f"-PlibraryVersion={version}", "-Philtext.skipSigning=true",
-                    "-Dmaven.repo.local=/isolated/repository",
-                ]
-                self.assertEqual(self.calls(), [
-                    [":hilt-trace-runtime:publishToMavenLocal",
-                     ":hilt-coroutines-runtime:publishToMavenLocal",
-                     ":hilt-trace-compiler:publishToMavenLocal", *common],
-                    ["-p", "hilt-trace-gradle-plugin", "publishToMavenLocal", *common],
-                ])
+                self.assertEqual(self.calls(), self.expected_calls(
+                    version, "-Dmaven.repo.local=/isolated/repository"))
 
-    def test_only_stable_and_alpha_tags_publish(self):
+    def test_non_stable_non_alpha_tags_are_rejected(self):
         for version in ("v1.2.3-beta01", "v1.2.3-rc01",
-                        "main-SNAPSHOT", "abc1234", "not-an-alpha-tag"):
+                        "main-SNAPSHOT", "abc1234", "not-an-alpha-tag",
+                        "v1.2", "v1.2.3.4", "V1.2.3", "vv1.2.3", "v1.2.3-",
+                        "v1.2.3-ALPHA01", "v1.2.3-alpha.", "v1.2.3-alpha01-beta",
+                        "v1.2.3 ", "v1.2.3\nv1.2.4"):
             with self.subTest(version=version):
                 self.env["VERSION"] = version
                 result = self.run_publish()

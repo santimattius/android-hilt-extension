@@ -124,7 +124,7 @@ are needed for this path.
 
 ### Consume libraries and the Gradle plugin
 
-Replace `<alpha-tag>` with a stable or alpha tag containing the JitPack configuration.
+Replace `<tag>` with a stable or alpha tag containing the JitPack configuration.
 In the consuming project's `settings.gradle.kts`, add JitPack to both repository
 sets. Resolve the plugin implementation explicitly to avoid depending on how
 JitPack exposes the Gradle plugin marker:
@@ -163,13 +163,13 @@ from [Setup](SETUP.md) and use the same revision for all four artifacts:
 
 ```kotlin
 plugins {
-    id("io.github.santimattius.android.hilt.trace") version "<alpha-tag>"
+    id("io.github.santimattius.android.hilt.trace") version "<tag>"
 }
 
 dependencies {
     implementation(
         "com.github.santimattius.android-hilt-extension:" +
-            "hilt-coroutines-runtime:<alpha-tag>"
+            "hilt-coroutines-runtime:<tag>"
     )
 }
 ```

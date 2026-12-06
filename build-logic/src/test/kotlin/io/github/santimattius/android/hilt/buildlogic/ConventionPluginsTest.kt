@@ -204,8 +204,8 @@ class ConventionPluginsTest {
             """.trimIndent(),
         )
         val javadoc = File(localRepository, "com/example/sample-lib/1.0.0/sample-lib-1.0.0-javadoc.jar")
-        assertTrue("Expected Android javadoc artifact at ${'$'}javadoc", javadoc.isFile)
-        assertTrue("Expected a minimal javadoc artifact, got ${'$'}{javadoc.length()} bytes", javadoc.length() < 1_024)
+        assertTrue("Expected Android javadoc artifact at $javadoc", javadoc.isFile)
+        assertTrue("Expected a minimal javadoc artifact, got ${javadoc.length()} bytes", javadoc.length() < 1_024)
         val sources = File(localRepository, "com/example/sample-lib/1.0.0/sample-lib-1.0.0-sources.jar")
         assertTrue("Expected Android sources artifact at ${'$'}sources", sources.isFile)
         ZipFile(sources).use { archive ->
