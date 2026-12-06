@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Publish stable (vX.Y.Z) and alpha tags for the same four artifacts as Maven Central.
+# Publish stable (vX.Y.Z or X.Y.Z) and alpha (-alphaN, -alpha.N or -alpha, with or without v)
+# tags for the same four artifacts as Maven Central.
 set -euo pipefail
 
 if [[ -z "${VERSION:-}" ]]; then
