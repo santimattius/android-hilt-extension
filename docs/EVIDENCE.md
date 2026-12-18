@@ -171,7 +171,7 @@ Scope of the "Not instrumented" entries: confirmed against Hilt 2.60.1 output.
 
 - Claim: The system trace bridge (`HiltTrace.setSystemTraceEnabled(true)`) is opt-in and off by default.
 - Evidence: With it off, `begin` costs one extra volatile read and allocates nothing more. With it on, each traced call pays a system trace check and, during a session, a platform call; a system-only section allocates nothing, a section that is also in the tracer allocates one small token. The system label is `<category> <name>` (for example `hilt.inject MainActivity.members`), cut at 127 characters on the name side so the category prefix stays. Source: `HiltTraceTest` (bridge tests, JVM fake of the platform trace).
-- Not covered: Cost not yet measured: benchmark cases exist (`SystemTraceBridgeBenchmark`), but only an emulator run has happened, which is not a measurement; a physical-device run is pending.
+- Measurement: `SystemTraceBridgeBenchmark` was run with the bridge off, on without a session, and on with host Perfetto recording on a Moto G05 (Android 15). See the [physical-device results and limits](BENCHMARK.md#physical-device-bridge-results-2026-12-18). The synthetic benchmark does not isolate the recorder's overhead or predict app startup.
 
 ## category-drivers
 
