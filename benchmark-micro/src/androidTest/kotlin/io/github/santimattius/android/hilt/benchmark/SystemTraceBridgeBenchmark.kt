@@ -3,26 +3,28 @@ package io.github.santimattius.android.hilt.benchmark
 import androidx.benchmark.junit4.BenchmarkRule
 import androidx.benchmark.junit4.measureRepeated
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.tracing.DelicateTracingApi
 import androidx.tracing.Trace
 import androidx.tracing.Tracer
 import io.github.santimattius.android.hilt.trace.HiltTrace
 import org.junit.After
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
  * Cost of the opt-in system trace bridge on the traced call path, with the in-process category
- * disabled and no system trace session running:
+ * disabled:
  *
  * - [bridgeOff]: the default; `begin` pays one extra volatile read.
  * - [bridgeOnWithoutSession]: the bridge is on but `Trace.isEnabled()` is false, so it pays the
  *   platform check on every call and builds no label.
  *
- * The case with a running system trace session (a platform call per section) is not covered: it needs
- * a Perfetto session started around the run, which this module does not do.
+ * - [bridgeOnWithSession]: opt in to measuring while a host-started Perfetto session records app slices.
  *
  * Compare the medians with `DisabledCategoryBenchmark.baseline`. Only a physical-device run is a
  * measurement; see docs/BENCHMARK.md.
@@ -54,6 +56,23 @@ class SystemTraceBridgeBenchmark {
         assertNoTracing()
         var seed = 0
         benchmarkRule.measureRepeated { seed = CallPaths.instrumented(seed + 1) }
+        check(seed != Int.MIN_VALUE)
+    }
+
+    @Test
+    fun bridgeOnWithSession() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("hiltBridgeActive") == "true")
+        assertFalse(Tracer.global.isCategoryEnabled(CallPaths.CATEGORY))
+        assertTrue("Start a Perfetto session targeting the benchmark APK first.", Trace.isEnabled())
+        HiltTrace.setSystemTraceEnabled(true)
+        var seed = 0
+        Trace.beginSection("Hilt bridge benchmark")
+        try {
+            benchmarkRule.measureRepeated { seed = CallPaths.instrumented(seed + 1) }
+        } finally {
+            Trace.endSection()
+        }
+        assertTrue("The Perfetto session stopped during the benchmark.", Trace.isEnabled())
         check(seed != Int.MIN_VALUE)
     }
 

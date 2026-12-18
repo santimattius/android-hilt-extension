@@ -19,11 +19,46 @@ The difference between the two medians is the cost of the disabled-category chec
 - `bridgeOff`: the default; one extra volatile read in `begin`.
 - `bridgeOnWithoutSession`: the bridge is on and `Trace.isEnabled()` is false, so each call pays the platform check and builds no label.
 
-Not covered: the bridge on with a system trace session running (a platform call per section); it needs a Perfetto session around the run, which the module does not start. Both cases assert that no system trace session is running.
+- `bridgeOnWithSession`: the bridge builds a label and calls the platform to record a slice. This case requires a host-started Perfetto session and the `hiltBridgeActive=true` instrumentation argument. It is skipped by default; the other two cases reject active tracing.
 
-**Status: no figure is recorded.** The cases compile (`:benchmark-micro:assembleMicrobenchmark`) and ran once on an Android 15 emulator, which only shows they execute. Emulator timings are not a measurement of overhead and are not quoted here. A physical-device run is pending; compare its medians with `baseline` and `instrumentedWithDisabledCategory` from the same run.
+### Physical-device bridge results (2026-12-18)
 
-## What is not proved
+Moto G05, Android 15, `speed` AOT, CPU locked, charging, battery temperature 29–30 °C. Five rounds per case, 50 timing samples per round, no suppressed checks. Values are the median and range of the five round medians for one synthetic begin/work/end operation.
+
+| Case | Median (ns) | Round range (ns) | Extra vs. baseline (ns) |
+|---|---:|---:|---:|
+| Work only (`baseline`) | 4.62 | 4.59–4.65 | — |
+| Bridge off | 23.03 | 21.95–23.48 | 18.42 |
+| Bridge on, no session | 52.17 | 52.00–58.62 | 47.55 |
+| Bridge on, Perfetto recording | 7,162.85 | 7,139.51–7,203.57 | 7,158.23 |
+
+The first two overheads are medians of same-round differences. Turning the bridge on without a session added 30.18 ns versus bridge off (round range: 28.56–35.59 ns). The active-session overhead compares medians from separate series on the same device; it includes recording and is not paired with a bridge-off run under capture.
+
+The active captures contained 560,300–650,000 completed Hilt slices per measured window, with slices in every tenth of each window and no reported ftrace, packet, or per-buffer loss. Perfetto's service-wide pre-buffer discard counter was 227–235; it is not session-specific. These figures describe one device and a synthetic loop, not app startup or a universal per-call cost.
+
+### Run with Perfetto active
+
+Build, install, and `speed`-compile the test APK as described below. Set `SERIAL` to the physical device serial, then run only the opt-in method while the host-started session is active:
+
+```sh
+PKG=io.github.santimattius.android.hilt.benchmark.test
+TEST=io.github.santimattius.android.hilt.benchmark.SystemTraceBridgeBenchmark#bridgeOnWithSession
+TRACE=/data/misc/perfetto-traces/hilt-bridge.perfetto-trace
+OUT=/sdcard/Android/media/$PKG/hilt-bridge
+adb -s "$SERIAL" shell mkdir -p "$OUT"
+PID=$(adb -s "$SERIAL" shell perfetto --background-wait --txt -c - -o "$TRACE" \
+  < benchmark-micro/perfetto/bridge.pbtxt)
+adb -s "$SERIAL" shell am instrument -w -e class "$TEST" \
+  -e hiltBridgeActive true -e androidx.benchmark.killExistingPerfettoRecordings false \
+  -e additionalTestOutputDir "$OUT" "$PKG/androidx.benchmark.junit4.AndroidBenchmarkRunner"
+adb -s "$SERIAL" shell kill -TERM "$PID"
+adb -s "$SERIAL" pull "$TRACE"
+adb -s "$SERIAL" pull "$OUT"
+```
+
+Use distinct output paths for each round. Check for `OK (1 test)` and a 50-sample `timeNs` result. In Trace Processor, align AndroidX's monotonic `Benchmark Time` slice with the host trace using its `MONOTONIC` clock snapshot. Verify completed `hilt.create Benchmark` slices throughout that window on the benchmark thread, and check for ftrace overruns, packet loss, and per-buffer discards or overwrites. The service-wide discard counter alone does not identify loss in the current session.
+
+The active-session result includes the cost of recording, so the delta versus no session is not a measurement of bridge instructions in isolation. Do not use emulator results for overhead estimates.
 
 ## Measured (by hand, 2026-11-15, not CI)
 
@@ -59,7 +94,7 @@ On an emulator the runner refuses to measure; for a smoke run only, add `-Pandro
 
 The `benchmark-smoke` CI job runs `./gradlew microbenchmarkSmokeCi -PbenchmarkSmoke=true` on a Gradle Managed Device (`smoke`: Pixel 6, API 34, `aosp-atd`, same image as the instrumented jobs). The property sets the runner argument `androidx.benchmark.suppressErrors=EMULATOR,NOT-AOT-COMPILED` for that run only (the first CI run suppressed only `EMULATOR` and failed with `NOT-AOT-COMPILED`); without it the runner keeps refusing emulators. The report and any benchmark JSON are uploaded as the `benchmark-smoke-output` artifact.
 
-**The CI run only proves that the benchmark executes end to end. Emulator timings are not a measurement of overhead**; the job reads no number, asserts no threshold, and this repository still states no overhead figure. Status: the job passed in CI on PR #60 (device `smoke`, API 34): 2 tests, 0 failures, 0 skipped, and the JSON holds 50 runs for each of the two benchmarks. AndroidX prefixes the benchmark names with `EMULATOR_NOT-AOT-COMPILED_` to mark the suppressed errors. The first CI run failed on `NOT-AOT-COMPILED` alone, which is why that error is suppressed too. Not run locally (no emulator) and not run on a physical device; the repository records no figure from these runs.
+**The CI run only proves that the benchmark executes end to end. Emulator timings are not a measurement of overhead**; the job reads no number and asserts no threshold. Status: the job passed in CI on PR #60 (device `smoke`, API 34): 2 tests, 0 failures, 0 skipped, and the JSON holds 50 runs for each of the two benchmarks. AndroidX prefixes the benchmark names with `EMULATOR_NOT-AOT-COMPILED_` to mark the suppressed errors. The first CI run failed on `NOT-AOT-COMPILED` alone, which is why that error is suppressed too. Not run locally (no emulator) and not run on a physical device; the repository records no figure from these runs.
 
 The benchmark runs against the release build type of the module (`testBuildType = "release"`) so it is not debuggable.
 

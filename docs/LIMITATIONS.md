@@ -141,7 +141,7 @@ Evidence: [EVIDENCE.md#begin-end-nesting](EVIDENCE.md#begin-end-nesting)
 
 ### System trace bridge
 
-Status: Opt-in, off by default (`HiltTrace.setSystemTraceEnabled(true)`). Its cost with the bridge on is not yet measured on a physical device.
+Status: Opt-in, off by default (`HiltTrace.setSystemTraceEnabled(true)`). On one Moto G05 (Android 15, five rounds of 50 samples each), median time per synthetic operation was 23.03 ns off, 52.17 ns on without a session, and 7,162.85 ns on with Perfetto recording. The respective ranges of round medians were 21.95–23.48 ns, 52.00–58.62 ns, and 7,139.51–7,203.57 ns. The last result includes recording overhead; it is not an app-start measurement. See [method and baseline](BENCHMARK.md#physical-device-bridge-results-2026-12-18).
 The system label is `<category> <name>`, cut at 127 characters on the name side.
 Evidence: [EVIDENCE.md#system-trace-bridge](EVIDENCE.md#system-trace-bridge)
 
