@@ -31,6 +31,7 @@ android {
         targetSdk = androidTargetSdkVersion.toInt()
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("boolean", "BENCHMARK_SYSTEM_TRACE", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -50,6 +51,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        create("benchmark") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            applicationIdSuffix = ".benchmark"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "BENCHMARK_SYSTEM_TRACE", "true")
         }
         // Debug-like and instrumented (see hiltTrace { variants }) but shrunk and obfuscated by R8, so
         // :app:verifyMinifiedTracing can prove tracing survives minification. Release stays unminified
@@ -78,6 +87,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         // Workaround (AGP 9.5.0 with Kotlin 2.4.21 Compose plugin): AGP creates a Compose Preview runfiles
@@ -263,6 +273,7 @@ dependencies {
     ksp(libs.hilt.compiler)
     // tracing-wire does not expose androidx.tracing on the compile classpath, so declare it explicitly.
     implementation(libs.androidx.tracing)
+    "benchmarkImplementation"(libs.androidx.profileinstaller)
     debugImplementation(libs.androidx.tracing.wire)
     // The minified variant needs a tracing driver too, or R8 has nothing that can enable a category.
     "minifiedImplementation"(libs.androidx.tracing.wire)

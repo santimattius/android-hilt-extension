@@ -63,9 +63,23 @@ The `benchmark-smoke` CI job runs `./gradlew microbenchmarkSmokeCi -PbenchmarkSm
 
 The benchmark runs against the release build type of the module (`testBuildType = "release"`) so it is not debuggable.
 
+## Capture Hilt traces with Macrobenchmark
+
+Connect an unlocked Android 10+ device and run:
+
+```sh
+./gradlew :benchmark-macro:connectedBenchmarkAndroidTest
+```
+
+`HiltStartupBenchmark` cold-starts the sample five times, capturing one `.perfetto-trace` per iteration. The test uses a separate, non-debuggable, shell-profileable `:app:benchmark` APK with Hilt system tracing enabled. It installs as `io.github.santimattius.android.sample.benchmark`, alongside the regular sample. Leave `hiltTraceEnabled` at its default (`true`).
+
+Find the traces and benchmark JSON under `benchmark-macro/build/outputs/connected_android_test_additional_output/`. Open a trace in [Perfetto](https://ui.perfetto.dev/) and search for `hilt.inject MainActivity.members` in the benchmark app process. The JSON reports `hiltMainActivityInjectionCount`; expect one injection per iteration. Expand that slice to inspect the bindings created during injection.
+
+Use a physical device for timing. To check trace collection on an emulator only, append `-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR`.
+
 ## App start (instrumented vs uninstrumented sample)
 
-`app/scripts/measure-startup.sh` measures the cold start (`am start -W`, `TotalTime`) of the sample on one device with and without the Hilt Trace instrumentation. Both builds are the `minified` build type (R8, non-debuggable, debug keystore), the same code, differing only in instrumentation: `-PhiltTraceEnabled=false` turns the plugin off (default is on). The `minified` type is used because it is the only non-debuggable build that carries the instrumentation (`hiltTrace { variants }`).
+`app/scripts/measure-startup.sh` measures the cold start (`am start -W`, `TotalTime`) of the sample on one device with and without the Hilt Trace instrumentation. Both builds are the `minified` build type (R8, non-debuggable, debug keystore), the same code, differing only in instrumentation: `-PhiltTraceEnabled=false` turns the plugin off (default is on).
 
 ### Measured (by hand, 2026-11-15, not CI)
 
