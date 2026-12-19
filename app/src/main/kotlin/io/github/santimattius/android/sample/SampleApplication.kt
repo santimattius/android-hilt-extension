@@ -10,7 +10,10 @@ import io.github.santimattius.android.hilt.trace.HiltTrace
 class SampleApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Opt in to the system-wide Perfetto mirror, only for debuggable builds.
-        HiltTrace.setSystemTraceEnabled(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        // Mirror Hilt slices to Perfetto in debug and in the profileable benchmark build.
+        HiltTrace.setSystemTraceEnabled(
+            BuildConfig.BENCHMARK_SYSTEM_TRACE ||
+                applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
+        )
     }
 }

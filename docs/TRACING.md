@@ -106,7 +106,9 @@ Observed behavior:
 
 ## System-wide Perfetto capture
 
-`HiltTrace.setSystemTraceEnabled(true)` also mirrors each `hilt.create` and `hilt.inject` section to the system trace (`androidx.tracing.Trace.beginSection` / `endSection`; the label is `<category> <name>`, for example `hilt.inject MainActivity.members`, because `Trace.beginSection` has no category field; labels are cut at 127 characters). It is off by default, so nothing changes until you call it. Call it early, for example in `Application.onCreate`; the sample does so for debuggable builds only. The mirror records only while a system trace session runs, and it adds cost on the traced call path. See the [physical-device bridge measurements](BENCHMARK.md#physical-device-bridge-results-2026-12-18) for the cost and test conditions.
+For the sample app, [Macrobenchmark](BENCHMARK.md#capture-hilt-traces-with-macrobenchmark) can capture a Perfetto trace for each cold start without manual recording.
+
+`HiltTrace.setSystemTraceEnabled(true)` also mirrors each `hilt.create` and `hilt.inject` section to the system trace (`androidx.tracing.Trace.beginSection` / `endSection`; the label is `<category> <name>`, for example `hilt.inject MainActivity.members`, because `Trace.beginSection` has no category field; labels are cut at 127 characters). It is off by default, so nothing changes until you call it. Call it early, for example in `Application.onCreate`; the sample does so for debuggable builds and its dedicated, non-debuggable `benchmark` build. The mirror records only while a system trace session runs, and it adds cost on the traced call path. Benchmark cases for that cost exist (see [Benchmarks](BENCHMARK.md)); no figure is recorded yet because a physical-device run is pending.
 
 ```bash
 PKG=io.github.santimattius.android.sample
